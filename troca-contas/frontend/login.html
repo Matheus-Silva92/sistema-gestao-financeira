@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Entrar | TrocaContas</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/></svg>
+      </span>
+      <span>
+        <span class="auth-brand-name">TrocaContas</span>
+        <span class="auth-brand-sub">Gestão financeira</span>
+      </span>
+    </div>
+
+    <h1>Bem-vindo de volta</h1>
+    <p class="auth-subtitle">Entre para continuar gerenciando suas operações.</p>
+
+    <div id="googleBtn"></div>
+    <div class="auth-error" id="googleErro"></div>
+
+    <div class="auth-divider">ou entre com email</div>
+
+    <form class="auth-form" id="formLogin">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required autocomplete="email">
+
+      <label>Senha</label>
+      <input type="password" id="loginSenha" required autocomplete="current-password">
+      <div class="auth-forgot-row">
+        <a href="esqueci-senha.html">Esqueci minha senha</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="btnLogin">Entrar</button>
+      <div class="auth-error" id="loginErro"></div>
+    </form>
+
+    <div class="auth-footer">Ainda não tem conta? <a href="cadastro.html">Criar conta</a></div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+Auth.redirecionarSeLogado();
+
+document.getElementById('formLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  limparErro('loginErro');
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true;
+  btn.textContent = 'Entrando...';
+  try {
+    const email = document.getElementById('loginEmail').value.trim();
+    const senha = document.getElementById('loginSenha').value;
+    const dados = await authApi('/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) });
+    Auth.salvarSessao(dados.token, dados.usuario);
+    window.location.href = 'selecionar-modulo.html';
+  } catch (err) {
+    mostrarErro('loginErro', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+});
+
+// Login com Google: só entra se a conta já existir. Se não existir,
+// NÃO cria conta nem redireciona — mostra a mesma mensagem de erro do
+// login por senha, sem revelar se o email está ou não cadastrado.
+async function aoLogarComGoogle(response) {
+  limparErro('googleErro');
+  try {
+    const dados = await authApi('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential: response.credential, modo: 'login' })
+    });
+    Auth.salvarSessao(dados.token, dados.usuario);
+    window.location.href = 'selecionar-modulo.html';
+  } catch (err) {
+    if (err.dados && err.dados.conta_nao_encontrada) {
+      mostrarErro('googleErro', 'Email ou senha inválidos.');
+      return;
+    }
+    mostrarErro('googleErro', err.message || 'Não foi possível entrar com Google.');
+  }
+}
+
+window.addEventListener('load', () => {
+  Auth.renderGoogleButton('googleBtn', { modo: 'login', textoLogin: 'continue_with', onCredencial: aoLogarComGoogle });
+});
+</script>
+</body>
+</html>

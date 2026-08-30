@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios — Troca Cheque Fácil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+<div class="app-shell">
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="logo-icon">𝕽</div><span>Troca Cheque Fácil</span></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cheques.html"><span class="icon">🧾</span> Cheques</a>
+      <a href="clientes.html"><span class="icon">👥</span> Clientes</a>
+      <a href="relatorios.html" class="active"><span class="icon">📈</span> Relatórios</a>
+      <a href="backup.html"><span class="icon">💾</span> Backup</a>
+    </nav>
+    <div class="user-box">
+      <div class="name" id="userName">Usuário</div>
+      <div class="logout" id="logoutBtn">🚪 Sair</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Relatórios</h1>
+        <p class="subtitle">Análises por cliente, banco e período</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="discreet-toggle" id="discreetToggle">🙈 Modo discreto</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2>Relatório por período</h2></div>
+      <div class="filters-bar">
+        <input type="date" id="rInicio">
+        <input type="date" id="rFim">
+        <button class="btn btn-primary btn-sm" id="btnGerarPeriodo">Gerar relatório</button>
+      </div>
+      <div class="cards-grid" id="resumoPeriodo" style="display:none;">
+        <div class="stat-card blue">
+          <div class="stat-label">Valor total (face)</div>
+          <div class="stat-value value-mask" id="rValorTotal">R$ 0,00</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Valor líquido total</div>
+          <div class="stat-value value-mask" id="rValorLiquido">R$ 0,00</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Lucro total</div>
+          <div class="stat-value value-mask" id="rLucroTotal">R$ 0,00</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cliente</th><th>Banco</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead>
+          <tbody id="tabelaPeriodo"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="panel">
+        <div class="panel-header"><h2>Top clientes por volume</h2></div>
+        <canvas id="chartClientes" height="140"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h2>Por banco</h2></div>
+        <canvas id="chartBancos" height="140"></canvas>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/relatorios.js"></script>
+</body>
+</html>

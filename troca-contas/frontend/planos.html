@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Planos | TrocaContas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <main class="content" style="margin-left:0; max-width:1000px; margin-inline:auto;">
+    <header class="topbar" style="position:static;">
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='selecionar-modulo.html'">&larr; Voltar</button>
+      <div class="topbar-titles">
+        <span class="topbar-eyebrow">Assinatura</span>
+        <h1>Planos</h1>
+      </div>
+    </header>
+
+    <div class="assinatura-resumo" id="resumoAssinatura"></div>
+
+    <div class="planos-grid" id="planosGrid"></div>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="auth.js"></script>
+<script>
+Auth.exigirLogin();
+
+function moeda(v) {
+  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function carregarResumo() {
+  const assinatura = await authApi('/planos/minha-assinatura');
+  const el = document.getElementById('resumoAssinatura');
+  el.innerHTML = `
+    <div class="item"><span class="label">Plano atual</span><span class="value">${assinatura.plano_nome}</span></div>
+    <div class="item"><span class="label">Status</span><span class="value ${assinatura.plano_vencido ? 'expirado' : 'ativo'}">${assinatura.plano_vencido ? 'Vencido' : 'Ativo'}</span></div>
+    <div class="item"><span class="label">Operações usadas</span><span class="value">${assinatura.total_operacoes}${assinatura.plano_limite_operacoes ? ' / ' + assinatura.plano_limite_operacoes : ''}</span></div>
+    ${assinatura.dias_restantes !== null ? `<div class="item"><span class="label">Dias restantes</span><span class="value">${assinatura.dias_restantes}</span></div>` : ''}
+  `;
+  return assinatura;
+}
+
+async function carregarPlanos(assinaturaAtual) {
+  const planos = await authApi('/planos');
+  const grid = document.getElementById('planosGrid');
+  grid.innerHTML = planos.map(p => {
+    const atual = p.codigo === assinaturaAtual.plano_codigo && !assinaturaAtual.plano_vencido;
+    return `
+      <div class="plano-card ${atual ? 'atual' : ''}">
+        ${atual ? '<span class="plano-tag-atual">Plano atual</span>' : ''}
+        <h3>${p.nome}</h3>
+        <div class="plano-preco">${p.preco > 0 ? moeda(p.preco) : 'Grátis'}${p.duracao_dias > 0 ? `<span> /${p.duracao_dias} dias</span>` : ''}</div>
+        <p class="desc">${p.descricao}</p>
+        <button class="btn ${atual ? 'btn-secondary' : 'btn-primary'}" ${atual ? 'disabled' : ''} onclick="comprarPlano(${p.id}, this)">
+          ${atual ? 'Plano ativo' : (p.preco > 0 ? 'Assinar agora' : 'Usar plano gratuito')}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function comprarPlano(planoId, btn) {
+  btn.disabled = true;
+  const textoOriginal = btn.textContent;
+  btn.textContent = 'Processando pagamento...';
+  try {
+    const resultado = await authApi('/pagamentos/comprar', { method: 'POST', body: JSON.stringify({ plano_id: planoId }) });
+    toast(`Plano "${resultado.plano}" ativado com sucesso!`);
+    await init();
+  } catch (err) {
+    toast(err.message);
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
+}
+
+async function init() {
+  const assinatura = await carregarResumo();
+  await carregarPlanos(assinatura);
+}
+init();
+</script>
+</body>
+</html>

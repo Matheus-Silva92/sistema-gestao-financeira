@@ -1,0 +1,57 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "online.unicservicos.unic_servicos_app"
+    // Usa as versões que o próprio Flutter Gradle Plugin já resolve/injeta
+    // (lidas de android/local.properties automaticamente) — evita ter que
+    // ler local.properties manualmente aqui, que é o que causava o erro
+    // "only buildscript {}, pluginManagement {} ... are allowed before
+    // plugins {}" em versões recentes do Gradle.
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // Exigido pelo flutter_local_notifications (usa APIs java.time
+        // via desugaring) — não afeta nenhum outro código do projeto.
+        coreLibraryDesugaringEnabled = true
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        // Mesmo application ID usado para publicar o app das duas empresas
+        // (Troca Cheque Fácil + Sistema Financeiro) sob uma única instalação.
+        applicationId = "online.unicservicos.unic_servicos_app"
+        minSdkVersion = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            // TODO: troque pela sua própria assinatura de release antes de
+            // publicar na Play Store. Por padrão assina com a chave debug
+            // apenas para permitir "flutter build apk" funcionar de imediato.
+            signingConfig = signingConfigs.debug
+            minifyEnabled = false
+            shrinkResources = false
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+}

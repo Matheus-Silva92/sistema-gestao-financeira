@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Redefinir senha | TrocaContas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/></svg>
+      </span>
+      <span>
+        <span class="auth-brand-name">TrocaContas</span>
+        <span class="auth-brand-sub">Gestão financeira</span>
+      </span>
+    </div>
+
+    <h1>Definir nova senha</h1>
+    <p class="auth-subtitle">Escolha uma nova senha para sua conta.</p>
+
+    <form class="auth-form" id="formRedefinir">
+      <label>Nova senha</label>
+      <input type="password" id="novaSenha" required minlength="6" autocomplete="new-password">
+      <label>Confirmar nova senha</label>
+      <input type="password" id="confirmarSenha" required minlength="6" autocomplete="new-password">
+      <button type="submit" class="btn btn-primary" id="btnRedefinir">Redefinir senha</button>
+      <div class="auth-error" id="erro"></div>
+      <div class="auth-success" id="sucesso"></div>
+    </form>
+
+    <div class="auth-footer"><a href="login.html">Voltar para o login</a></div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const token = params.get('token');
+
+if (!token) {
+  mostrarErro('erro', 'Link inválido: token não encontrado. Solicite a recuperação novamente.');
+  document.getElementById('btnRedefinir').disabled = true;
+}
+
+document.getElementById('formRedefinir').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  limparErro('erro');
+  const novaSenha = document.getElementById('novaSenha').value;
+  const confirmarSenha = document.getElementById('confirmarSenha').value;
+
+  if (novaSenha !== confirmarSenha) {
+    mostrarErro('erro', 'As senhas não coincidem.');
+    return;
+  }
+
+  const btn = document.getElementById('btnRedefinir');
+  btn.disabled = true;
+  btn.textContent = 'Redefinindo...';
+  try {
+    const dados = await authApi('/auth/redefinir-senha', {
+      method: 'POST',
+      body: JSON.stringify({ token, senha: novaSenha })
+    });
+    const el = document.getElementById('sucesso');
+    el.textContent = dados.mensagem + ' Redirecionando para o login...';
+    el.classList.add('show');
+    setTimeout(() => window.location.href = 'login.html', 1800);
+  } catch (err) {
+    mostrarErro('erro', err.message);
+    btn.disabled = false;
+    btn.textContent = 'Redefinir senha';
+  }
+});
+</script>
+</body>
+</html>

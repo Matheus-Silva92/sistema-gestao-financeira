@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Troca Cheque Fácil</title>
+</head>
+<body>
+<script>
+  function decodeJwtPayload(token) {
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(
+        atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
+      );
+      return JSON.parse(json);
+    } catch {
+      return {};
+    }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const tokenDaUrl = params.get('token');
+
+  if (tokenDaUrl) {
+    const payload = decodeJwtPayload(tokenDaUrl);
+    localStorage.setItem('tcf_token', tokenDaUrl);
+    localStorage.setItem('tcf_user', JSON.stringify({
+      id: payload.id,
+      nome: payload.nome || payload.email || 'Usuário',
+      email: payload.email
+    }));
+    window.location.href = 'dashboard.html';
+  } else if (localStorage.getItem('tcf_token')) {
+    window.location.href = 'dashboard.html';
+  } else {
+    // Sem token e sem sessão: login é feito no sistema principal
+    window.location.href = 'https://fluxo.unicservicos.online/login.html';
+  }
+</script>
+</body>
+</html>

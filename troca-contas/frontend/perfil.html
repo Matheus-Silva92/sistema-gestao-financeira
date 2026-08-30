@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Meu Perfil | TrocaContas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <main class="content" style="margin-left:0; max-width:640px; margin-inline:auto;">
+    <header class="topbar" style="position:static;">
+      <button class="btn btn-secondary btn-sm" onclick="window.location.href='selecionar-modulo.html'">&larr; Voltar</button>
+      <div class="topbar-titles">
+        <span class="topbar-eyebrow">Configurações</span>
+        <h1>Meu Perfil</h1>
+      </div>
+    </header>
+
+    <div class="perfil-shell">
+      <div class="perfil-avatar-row">
+        <img id="avatarImg" class="perfil-avatar" style="display:none;">
+        <div id="avatarPlaceholder" class="perfil-avatar-placeholder"></div>
+        <div>
+          <label class="btn btn-secondary btn-sm" for="inputFoto" style="cursor:pointer;">Trocar foto</label>
+          <input type="file" id="inputFoto" accept="image/*" style="display:none;">
+        </div>
+      </div>
+
+      <form class="auth-form" id="formPerfil">
+        <label>Nome</label>
+        <input type="text" id="perfilNome" required>
+        <label>Email</label>
+        <input type="email" id="perfilEmail" disabled>
+        <label>Telefone</label>
+        <input type="text" id="perfilTelefone" placeholder="(11) 99999-9999">
+        <button type="submit" class="btn btn-primary" id="btnSalvarPerfil">Salvar alterações</button>
+        <div class="auth-error" id="erroPerfil"></div>
+      </form>
+
+      <div class="section-label" style="margin-top:32px;">Alterar senha</div>
+      <form class="auth-form" id="formSenha">
+        <label id="labelSenhaAtual">Senha atual</label>
+        <input type="password" id="senhaAtual" autocomplete="current-password">
+        <label>Nova senha</label>
+        <input type="password" id="senhaNova" minlength="6" required autocomplete="new-password">
+        <button type="submit" class="btn btn-secondary" id="btnSalvarSenha">Atualizar senha</button>
+        <div class="auth-error" id="erroSenha"></div>
+        <div class="auth-success" id="sucessoSenha"></div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="auth.js"></script>
+<script>
+Auth.exigirLogin();
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+let fotoBase64 = null;
+
+function renderAvatar(usuario) {
+  const img = document.getElementById('avatarImg');
+  const placeholder = document.getElementById('avatarPlaceholder');
+  if (usuario.foto) {
+    img.src = usuario.foto;
+    img.style.display = 'block';
+    placeholder.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    placeholder.style.display = 'flex';
+    placeholder.textContent = (usuario.nome || '?').trim().charAt(0).toUpperCase();
+  }
+}
+
+async function carregarPerfil() {
+  const { usuario } = await authApi('/perfil');
+  document.getElementById('perfilNome').value = usuario.nome || '';
+  document.getElementById('perfilEmail').value = usuario.email || '';
+  document.getElementById('perfilTelefone').value = usuario.telefone || '';
+  renderAvatar(usuario);
+  Auth.salvarSessao(Auth.getToken(), usuario);
+  return usuario;
+}
+
+document.getElementById('inputFoto').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    fotoBase64 = reader.result;
+    document.getElementById('avatarImg').src = fotoBase64;
+    document.getElementById('avatarImg').style.display = 'block';
+    document.getElementById('avatarPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('formPerfil').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  limparErro('erroPerfil');
+  const btn = document.getElementById('btnSalvarPerfil');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+  try {
+    const body = {
+      nome: document.getElementById('perfilNome').value.trim(),
+      telefone: document.getElementById('perfilTelefone').value.trim()
+    };
+    if (fotoBase64) body.foto = fotoBase64;
+    const { usuario } = await authApi('/perfil', { method: 'PUT', body: JSON.stringify(body) });
+    Auth.salvarSessao(Auth.getToken(), usuario);
+    toast('Perfil atualizado com sucesso!');
+  } catch (err) {
+    mostrarErro('erroPerfil', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Salvar alterações';
+  }
+});
+
+document.getElementById('formSenha').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  limparErro('erroSenha');
+  document.getElementById('sucessoSenha').classList.remove('show');
+  const btn = document.getElementById('btnSalvarSenha');
+  btn.disabled = true;
+  btn.textContent = 'Atualizando...';
+  try {
+    const body = {
+      senha_atual: document.getElementById('senhaAtual').value,
+      nova_senha: document.getElementById('senhaNova').value
+    };
+    const dados = await authApi('/perfil/senha', { method: 'PUT', body: JSON.stringify(body) });
+    const el = document.getElementById('sucessoSenha');
+    el.textContent = dados.mensagem;
+    el.classList.add('show');
+    document.getElementById('formSenha').reset();
+  } catch (err) {
+    mostrarErro('erroSenha', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Atualizar senha';
+  }
+});
+
+carregarPerfil();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backup — Troca Cheque Fácil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="logo-icon">𝕽</div><span>Troca Cheque Fácil</span></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cheques.html"><span class="icon">🧾</span> Cheques</a>
+      <a href="clientes.html"><span class="icon">👥</span> Clientes</a>
+      <a href="relatorios.html"><span class="icon">📈</span> Relatórios</a>
+      <a href="backup.html" class="active"><span class="icon">💾</span> Backup</a>
+    </nav>
+    <div class="user-box">
+      <div class="name" id="userName">Usuário</div>
+      <div class="logout" id="logoutBtn">🚪 Sair</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Backup e Restauração</h1>
+        <p class="subtitle">Exporte seus dados ou restaure um backup anterior</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2>📤 Exportar dados</h2></div>
+      <p class="text-muted mt-16">Baixe um arquivo JSON com todos os seus clientes, cheques e histórico de operações.</p>
+      <button class="btn btn-primary mt-16" id="btnExportar">Baixar backup (.json)</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2>📥 Restaurar backup</h2></div>
+      <p class="text-muted mt-16">Selecione um arquivo de backup exportado anteriormente. Os clientes serão recriados com novos IDs, sem sobrescrever seus dados atuais.</p>
+      <div class="field mt-16">
+        <input type="file" id="arquivoBackup" accept="application/json">
+      </div>
+      <button class="btn btn-secondary" id="btnRestaurar">Restaurar backup</button>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/backup.js"></script>
+</body>
+</html>

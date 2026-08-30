@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>TrocaContas | Gestão Financeira</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Sprite de ícones (substitui os emojis por um sistema de ícones consistente) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="ic-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="M16.71 13.88.7.71-.71.71"/></symbol>
+    <symbol id="ic-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+    <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="ic-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="ic-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10-3-3"/></symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="ic-trending" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="ic-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+    <symbol id="ic-banknote" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v.01M18 14v.01"/></symbol>
+    <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a2 2 0 0 0 2 4M17 5h3a2 2 0 0 1-2 4"/></symbol>
+    <symbol id="ic-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 3 5M19 3l2 2"/></symbol>
+    <symbol id="ic-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+    <symbol id="ic-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="ic-package" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+    <symbol id="ic-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+    <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ic-cards" viewBox="0 0 24 24"><rect x="2" y="5" width="9" height="14" rx="1.5"/><rect x="13" y="5" width="9" height="14" rx="1.5"/></symbol>
+    <symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 11 7 11 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61C3.35 8.36 1 12 1 12s4 7 11 7a10.44 10.44 0 0 0 5.06-1.28"/><path d="M1 1l22 22"/></symbol>
+    <symbol id="ic-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="ic-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="icon"><use href="#ic-coins"/></svg></span>
+      <span>
+        <span class="brand-name">TrocaContas</span>
+        <span class="brand-sub">Gestão financeira</span>
+      </span>
+    </div>
+    <nav>
+      <button class="nav-item active" data-page="dashboard"><svg class="icon nav-icon"><use href="#ic-grid"/></svg><span class="nav-label">Dashboard</span></button>
+      <button class="nav-item" data-page="clientes"><svg class="icon nav-icon"><use href="#ic-users"/></svg><span class="nav-label">Clientes</span></button>
+      <button class="nav-item" data-page="operacoes"><svg class="icon nav-icon"><use href="#ic-coins"/></svg><span class="nav-label">Operações</span></button>
+      <button class="nav-item" data-page="parcelas"><svg class="icon nav-icon"><use href="#ic-calendar-check"/></svg><span class="nav-label">Parcelas</span></button>
+      <button class="nav-item" data-page="agenda"><svg class="icon nav-icon"><use href="#ic-calendar"/></svg><span class="nav-label">Agenda</span></button>
+      <button class="nav-item" data-page="relatorios"><svg class="icon nav-icon"><use href="#ic-file"/></svg><span class="nav-label">Relatórios</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" onclick="window.location.href='selecionar-modulo.html'"><svg class="icon nav-icon"><use href="#ic-package"/></svg><span class="nav-label">Módulos</span></button>
+      <button class="nav-item" onclick="window.location.href='planos.html'"><svg class="icon nav-icon"><use href="#ic-trophy"/></svg><span class="nav-label">Planos</span></button>
+      <button class="nav-item" onclick="window.location.href='perfil.html'"><svg class="icon nav-icon"><use href="#ic-users"/></svg><span class="nav-label">Meu Perfil</span></button>
+      <button class="nav-item" onclick="Auth.logout()"><svg class="icon nav-icon"><use href="#ic-x-circle"/></svg><span class="nav-label">Sair</span></button>
+      <div class="status-pod"><span class="status-dot"></span>Sistema online</div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <button id="menuToggle" class="menu-toggle"><svg class="icon"><use href="#ic-menu"/></svg></button>
+      <div class="topbar-titles">
+        <span class="topbar-eyebrow">Visão geral</span>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btnModoDiscreto" onclick="alternarModoDiscreto()" title="Ativar/desativar modo discreto">
+          <svg class="icon icon-sm" id="icModoDiscreto"><use href="#ic-eye"/></svg><span class="btn-discreto-label">Modo discreto</span>
+        </button>
+        <button class="btn btn-primary" onclick="abrirModalOperacao()"><svg class="icon icon-sm"><use href="#ic-plus"/></svg>Nova Operação</button>
+      </div>
+    </header>
+
+    <section id="page-dashboard" class="page active">
+      <div class="cards-grid">
+        <div class="card card-anim card-hero" style="--i:0">
+          <div class="card-top"><span class="kpi-icon"><svg class="icon"><use href="#ic-inbox"/></svg></span></div>
+          <span class="card-label">Total a Receber</span><span class="card-value" id="kpi-receber">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:1">
+          <div class="card-top"><span class="kpi-icon mint"><svg class="icon"><use href="#ic-check-circle"/></svg></span></div>
+          <span class="card-label">Recebido no Mês</span><span class="card-value pos" id="kpi-recebido">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:2">
+          <div class="card-top"><span class="kpi-icon rose"><svg class="icon"><use href="#ic-alert"/></svg></span></div>
+          <span class="card-label">Em Atraso</span><span class="card-value neg" id="kpi-atraso">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:3">
+          <div class="card-top"><span class="kpi-icon amber"><svg class="icon"><use href="#ic-clock"/></svg></span></div>
+          <span class="card-label">Vencendo Hoje</span><span class="card-value" id="kpi-hoje">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:4">
+          <div class="card-top"><span class="kpi-icon"><svg class="icon"><use href="#ic-calendar"/></svg></span></div>
+          <span class="card-label">Próximos 7 dias</span><span class="card-value" id="kpi-7dias">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:5">
+          <div class="card-top"><span class="kpi-icon mint"><svg class="icon"><use href="#ic-trending"/></svg></span></div>
+          <span class="card-label">Lucro Mensal</span><span class="card-value pos" id="kpi-lucro">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:6">
+          <div class="card-top"><span class="kpi-icon rose"><svg class="icon"><use href="#ic-percent"/></svg></span></div>
+          <span class="card-label">Inadimplência</span><span class="card-value neg" id="kpi-inad">0%</span>
+        </div>
+        <div class="card card-anim" style="--i:7">
+          <div class="card-top"><span class="kpi-icon violet"><svg class="icon"><use href="#ic-banknote"/></svg></span></div>
+          <span class="card-label">Total Emprestado</span><span class="card-value" id="kpi-emprestado">R$ 0,00</span>
+        </div>
+        <div class="card card-anim" style="--i:8">
+          <div class="card-top"><span class="kpi-icon"><svg class="icon"><use href="#ic-users"/></svg></span></div>
+          <span class="card-label">Total de Clientes</span><span class="card-value" id="kpi-clientes">0</span>
+        </div>
+      </div>
+
+      <div class="panels-grid">
+        <div class="chart-box"><h3><svg class="icon"><use href="#ic-coins"/></svg>Distribuição por Tipo</h3><canvas id="chartTipo"></canvas></div>
+        <div class="chart-box">
+          <h3><svg class="icon"><use href="#ic-trophy"/></svg>Top Clientes por Dívida</h3>
+          <div class="table-wrap"><table id="tabelaTopDevedores"><thead><tr>
+            <th>Cliente</th><th>Operações</th><th>Parcelas</th><th>Valor Devido</th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="section-label"><svg class="icon"><use href="#ic-alarm"/></svg>Parcelas atrasadas por cliente</div>
+      <div class="chart-box">
+        <div class="table-wrap"><table id="tabelaTopAtrasados"><thead><tr>
+          <th>Cliente</th><th>Operação</th><th>Atrasadas</th><th>Valor</th><th>Juros</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="dash-panels-grid">
+        <div class="chart-box">
+          <h3><svg class="icon"><use href="#ic-x-circle"/></svg>Contas Vencidas</h3>
+          <div class="table-wrap"><table id="tabelaContasVencidas"><thead><tr>
+            <th>Cliente</th><th>Valor</th><th>Juros</th><th>Venceu em</th><th>Ação</th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="chart-box">
+          <h3><svg class="icon"><use href="#ic-alert-circle"/></svg>Contas a Vencer (7 dias)</h3>
+          <div class="table-wrap"><table id="tabelaContasAVencer"><thead><tr>
+            <th>Cliente</th><th>Valor</th><th>Vence em</th><th>Ação</th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="section-label"><svg class="icon"><use href="#ic-bell"/></svg>Vencendo hoje — lembrete do dia</div>
+      <div class="chart-box">
+        <div class="table-wrap"><table id="tabelaContasHoje"><thead><tr>
+          <th>Cliente</th><th>Valor</th><th>Ação</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="page-clientes" class="page">
+      <div class="toolbar">
+        <div class="field-shell">
+          <svg class="icon"><use href="#ic-search"/></svg>
+          <input type="text" id="buscaCliente" placeholder="Buscar cliente...">
+        </div>
+        <button class="btn btn-primary" onclick="abrirModalCliente()"><svg class="icon icon-sm"><use href="#ic-plus"/></svg>Novo Cliente</button>
+      </div>
+      <div class="table-wrap"><table id="tabelaClientes"><thead><tr>
+        <th>Status</th><th>Nome</th><th>CPF</th><th>Telefone</th><th>Operações</th><th>Ações</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="page-operacoes" class="page">
+      <div class="toolbar">
+        <div class="view-toggle">
+          <button class="view-btn active" id="btnViewCards" onclick="mudarVisualizacao('cards')"><svg class="icon icon-sm"><use href="#ic-cards"/></svg>Cards</button>
+          <button class="view-btn" id="btnViewTable" onclick="mudarVisualizacao('table')"><svg class="icon icon-sm"><use href="#ic-list"/></svg>Tabela</button>
+        </div>
+        <select id="ordenacaoOperacoes">
+          <option value="cadastro_desc">Data de cadastro (mais recente)</option>
+          <option value="cadastro_asc">Data de cadastro (mais antiga)</option>
+          <option value="pagamento_desc">Data de pagamento (mais recente)</option>
+          <option value="pagamento_asc">Data de pagamento (mais antiga)</option>
+          <option value="alfabetica">Ordem alfabética (cliente)</option>
+        </select>
+      </div>
+
+      <div id="operacoesCards" class="op-cards-grid"></div>
+
+      <div class="table-wrap" id="operacoesTableWrap" style="display:none;">
+        <table id="tabelaOperacoes"><thead><tr>
+          <th>Cliente</th><th>Tipo</th><th>Valor</th><th>Total</th><th>Parcelas</th><th>Status</th><th>Ações</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="page-parcelas" class="page">
+      <div class="toolbar">
+        <select id="filtroStatusParcela">
+          <option value="">Todas as operações</option>
+          <option value="pendente">Com parcelas pendentes</option>
+          <option value="pago">Totalmente pagas</option>
+          <option value="atrasado">Com parcelas atrasadas</option>
+        </select>
+      </div>
+      <div id="parcelasCardsGrid" class="op-cards-grid"></div>
+    </section>
+
+    <section id="page-agenda" class="page">
+      <div class="agenda-grid" id="agendaGrid"></div>
+    </section>
+
+    <section id="page-relatorios" class="page">
+      <div class="report-cards">
+        <div class="report-card" onclick="verRelatorio('lucro')">
+          <span class="kpi-icon mint"><svg class="icon"><use href="#ic-banknote"/></svg></span>
+          <h3>Relatório de Lucro</h3><p>Lucro total por operação</p>
+        </div>
+        <div class="report-card" onclick="verRelatorio('inadimplencia')">
+          <span class="kpi-icon rose"><svg class="icon"><use href="#ic-alert"/></svg></span>
+          <h3>Inadimplência</h3><p>Clientes com atraso</p>
+        </div>
+        <div class="report-card" onclick="exportarJson()">
+          <span class="kpi-icon violet"><svg class="icon"><use href="#ic-package"/></svg></span>
+          <h3>Exportar JSON</h3><p>Backup completo dos dados</p>
+        </div>
+      </div>
+      <div id="relatorioResultado" class="report-result"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalCliente">
+    <h2>Novo Cliente</h2>
+    <form id="formCliente">
+      <input type="hidden" id="clienteId">
+      <label>Nome</label><input type="text" id="clienteNome">
+      <label>CPF</label><input type="text" id="clienteCpf">
+      <label>Telefone</label><input type="text" id="clienteTelefone">
+      <label>Email</label><input type="email" id="clienteEmail">
+      <label>Endereço</label><input type="text" id="clienteEndereco">
+      <label>Observações</label><textarea id="clienteObs"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal" id="modalOperacao">
+    <h2>Nova Operação</h2>
+    <form id="formOperacao">
+      <label>Cliente</label>
+      <select id="opCliente"></select>
+      <label>Tipo</label>
+      <select id="opTipo">
+        <option value="emprestimo">Empréstimo</option>
+        <option value="venda_parcelada">Venda Parcelada</option>
+        <option value="troca_cheque">Troca de Cheque</option>
+        <option value="outro">Outro</option>
+      </select>
+      <label>Descrição</label><input type="text" id="opDescricao">
+      <div class="form-row">
+        <div><label>Valor (R$)</label><input type="number" step="0.01" id="opValor"></div>
+        <div><label>Juros (%)</label><input type="number" step="0.01" id="opJuros"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Tipo de Juros</label>
+          <select id="opTipoJuros"><option value="simples">Simples</option><option value="composto">Composto</option></select>
+        </div>
+        <div><label>Multa (%)</label><input type="number" step="0.01" id="opMulta" value="2"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Nº Parcelas</label><input type="number" id="opParcelas" value="1"></div>
+        <div><label>Vencimento da 1ª parcela</label><input type="date" id="opData"></div>
+      </div>
+      <label>Forma de cobrança</label>
+      <select id="opIntervalo">
+        <option value="7">A cada 7 dias (7x7)</option>
+        <option value="15">A cada 15 dias (15x15)</option>
+        <option value="30" selected>A cada 30 dias (30x30)</option>
+      </select>
+      <div id="opPreview" class="preview"></div>
+      <label class="calendario-label"><svg class="icon icon-sm"><use href="#ic-calendar"/></svg>Calendário de vencimentos</label>
+      <div id="opCalendario" class="mini-calendario"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Criar Operação</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal" id="modalPagamento">
+    <h2>Registrar Pagamento</h2>
+    <form id="formPagamento">
+      <input type="hidden" id="pagParcelaId">
+      <label>Valor a Pagar</label><input type="number" step="0.01" id="pagValor" required>
+      <label>Forma de Pagamento</label>
+      <select id="pagForma">
+        <option value="dinheiro">Dinheiro</option>
+        <option value="pix">Pix</option>
+        <option value="cartao">Cartão</option>
+        <option value="cheque">Cheque</option>
+      </select>
+      <label>Observação</label><input type="text" id="pagObs">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Confirmar Pagamento</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal modal-lg" id="modalDetalhesOperacao">
+    <div class="modal-header-flex">
+      <h2>Detalhes da Operação</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnEditarOp" onclick="alternarEdicaoOperacao()"><svg class="icon icon-sm"><use href="#ic-edit"/></svg>Editar</button>
+    </div>
+
+    <div id="opDetView" class="op-detail-view"></div>
+    <div id="opDetViewCalendarioWrap" class="op-detail-calendario-wrap">
+      <label class="calendario-label"><svg class="icon icon-sm"><use href="#ic-calendar"/></svg>Calendário de vencimentos</label>
+      <div id="opDetCalendario" class="mini-calendario"></div>
+    </div>
+
+    <form id="formEditarOperacao" class="op-detail-edit" style="display:none;">
+      <input type="hidden" id="editOpId">
+      <label>Cliente</label>
+      <select id="editOpCliente"></select>
+      <label>Tipo</label>
+      <select id="editOpTipo">
+        <option value="emprestimo">Empréstimo</option>
+        <option value="venda_parcelada">Venda Parcelada</option>
+        <option value="troca_cheque">Troca de Cheque</option>
+        <option value="outro">Outro</option>
+      </select>
+      <label>Descrição</label><input type="text" id="editOpDescricao">
+      <div class="form-row">
+        <div><label>Valor (R$)</label><input type="number" step="0.01" id="editOpValor"></div>
+        <div><label>Juros (%)</label><input type="number" step="0.01" id="editOpJuros"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Tipo de Juros</label>
+          <select id="editOpTipoJuros"><option value="simples">Simples</option><option value="composto">Composto</option></select>
+        </div>
+        <div><label>Multa (%)</label><input type="number" step="0.01" id="editOpMulta"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Status</label>
+          <select id="editOpStatus">
+            <option value="ativo">Ativo</option>
+            <option value="quitado">Quitado</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div><label>Data Inicial</label><input type="date" id="editOpData" disabled></div>
+      </div>
+      <div class="edit-reagendamento">
+        <div class="edit-reagendamento-title"><svg class="icon icon-sm"><use href="#ic-calendar-check"/></svg>Reagendar parcelas em aberto</div>
+        <p class="edit-reagendamento-hint">Altere a data de vencimento e/ou a forma de cobrança: as parcelas já pagas não são afetadas — apenas as parcelas em aberto serão recalculadas automaticamente.</p>
+        <div class="form-row">
+          <div><label>Vencimento da próxima parcela</label><input type="date" id="editOpProximaData"></div>
+          <div><label>Forma de cobrança</label>
+            <select id="editOpIntervalo">
+              <option value="7">A cada 7 dias (7x7)</option>
+              <option value="15">A cada 15 dias (15x15)</option>
+              <option value="30">A cada 30 dias (30x30)</option>
+            </select>
+          </div>
+        </div>
+        <label class="calendario-label"><svg class="icon icon-sm"><use href="#ic-calendar"/></svg>Prévia do calendário</label>
+        <div id="editOpCalendario" class="mini-calendario"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="alternarEdicaoOperacao()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+      </div>
+    </form>
+
+    <h3 class="op-detail-subtitle">Parcelas</h3>
+    <div id="opDetParcelas" class="op-detail-parcelas"></div>
+
+    <div class="modal-actions op-detail-footer">
+      <button type="button" class="btn btn-danger" onclick="excluirOperacaoDetalhe()">Excluir Operação</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script src="enhance.js"></script>
+</body>
+</html>

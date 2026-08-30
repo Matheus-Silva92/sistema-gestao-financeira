@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clientes — Troca Cheque Fácil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="logo-icon">𝕽</div><span>Troca Cheque Fácil</span></div>
+    <nav>
+      <a href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+      <a href="cheques.html"><span class="icon">🧾</span> Cheques</a>
+      <a href="clientes.html" class="active"><span class="icon">👥</span> Clientes</a>
+      <a href="relatorios.html"><span class="icon">📈</span> Relatórios</a>
+      <a href="backup.html"><span class="icon">💾</span> Backup</a>
+    </nav>
+    <div class="user-box">
+      <div class="name" id="userName">Usuário</div>
+      <div class="logout" id="logoutBtn">🚪 Sair</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Clientes</h1>
+        <p class="subtitle">Gerencie as pessoas que trocam cheques com você</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="btnNovo">+ Novo Cliente</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="filters-bar">
+        <input type="text" id="fBusca" placeholder="Buscar por nome, CPF/CNPJ ou telefone...">
+        <button class="btn btn-outline btn-sm" id="btnFiltrar">Buscar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>Email</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaClientes"></tbody>
+        </table>
+      </div>
+      <div id="emptyState"></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalCliente">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitulo">Novo Cliente</h2>
+      <button class="modal-close" id="fecharModal">✕</button>
+    </div>
+    <form id="formCliente">
+      <input type="hidden" id="clienteId">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Nome completo</label>
+          <input type="text" id="nome" required>
+        </div>
+        <div class="field">
+          <label>CPF/CNPJ</label>
+          <input type="text" id="cpf_cnpj">
+        </div>
+        <div class="field">
+          <label>Telefone (com DDD)</label>
+          <input type="text" id="telefone" placeholder="(11) 99999-9999">
+        </div>
+        <div class="field full">
+          <label>Email</label>
+          <input type="email" id="email">
+        </div>
+        <div class="field full">
+          <label>Observações</label>
+          <textarea id="observacoes" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancelarModal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/clientes.js"></script>
+</body>
+</html>

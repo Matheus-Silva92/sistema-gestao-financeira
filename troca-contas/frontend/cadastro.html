@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>Criar conta | TrocaContas</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/></svg>
+      </span>
+      <span>
+        <span class="auth-brand-name">TrocaContas</span>
+        <span class="auth-brand-sub">Gestão financeira</span>
+      </span>
+    </div>
+
+    <h1>Criar sua conta</h1>
+    <p class="auth-subtitle" id="subtitulo">Comece grátis, sem cartão de crédito.</p>
+
+    <div id="googleBtn"></div>
+    <div class="auth-error" id="googleErro"></div>
+
+    <div class="auth-divider">ou cadastre-se com email</div>
+
+    <form class="auth-form" id="formCadastro">
+      <label>Nome</label>
+      <input type="text" id="cadNome" required autocomplete="name">
+      <label>Email</label>
+      <input type="email" id="cadEmail" required autocomplete="email">
+      <label>Senha</label>
+      <input type="password" id="cadSenha" required minlength="6" autocomplete="new-password">
+
+      <button type="submit" class="btn btn-primary" id="btnCadastro">Criar conta gratuita</button>
+      <div class="auth-error" id="cadErro"></div>
+    </form>
+
+    <div class="auth-footer">Já tem conta? <a href="login.html">Entrar</a></div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+Auth.redirecionarSeLogado();
+
+document.getElementById('formCadastro').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  limparErro('cadErro');
+  const btn = document.getElementById('btnCadastro');
+  btn.disabled = true;
+  btn.textContent = 'Criando conta...';
+  try {
+    const nome = document.getElementById('cadNome').value.trim();
+    const email = document.getElementById('cadEmail').value.trim();
+    const senha = document.getElementById('cadSenha').value;
+    const dados = await authApi('/auth/registrar', { method: 'POST', body: JSON.stringify({ nome, email, senha }) });
+    Auth.salvarSessao(dados.token, dados.usuario);
+    window.location.href = 'selecionar-modulo.html';
+  } catch (err) {
+    mostrarErro('cadErro', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Criar conta gratuita';
+  }
+});
+
+// Cadastro com Google: cria a conta se não existir, ou loga normalmente
+// se a pessoa já tinha se cadastrado antes com essa mesma conta Google.
+async function aoLogarComGoogle(response) {
+  limparErro('googleErro');
+  try {
+    const dados = await authApi('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential: response.credential, modo: 'cadastro' })
+    });
+    Auth.salvarSessao(dados.token, dados.usuario);
+    window.location.href = 'selecionar-modulo.html';
+  } catch (err) {
+    mostrarErro('googleErro', err.message || 'Não foi possível continuar com Google.');
+  }
+}
+
+window.addEventListener('load', () => {
+  Auth.renderGoogleButton('googleBtn', { modo: 'cadastro', textoCadastro: 'signup_with', onCredencial: aoLogarComGoogle });
+});
+</script>
+</body>
+</html>
